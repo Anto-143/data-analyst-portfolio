@@ -43,6 +43,13 @@ import {
   type DynamicPortfolioContent,
   type PortfolioBackupBundle,
 } from './utils/portfolioLogic';
+import {
+  deleteProjectVideoFromServer,
+  fetchServerProjectVideos,
+  saveProjectVideoLinkToServer,
+  serverVideoToStoredAsset,
+  uploadProjectVideoToServer,
+} from './utils/videoApi';
 
 const THEME_STORAGE_KEY = 'aas-portfolio-theme';
 const CERT_LINKS_STORAGE_KEY = 'aas-portfolio-cert-links';
@@ -132,6 +139,7 @@ export default function App() {
   const [content, setContent] = useState<DynamicPortfolioContent>(getInitialContent);
   const [activeRoleId, setActiveRoleId] = useState<string>('all');
   const [studioOpen, setStudioOpen] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false);
 
   const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(() =>
     getBundledProfilePhotoUrl()
@@ -175,18 +183,20 @@ export default function App() {
     }
   }, [theme]);
 
-  // Load persisted user-uploaded assets from IndexedDB (merged with bundled fallbacks)
+  // Load persisted assets from IndexedDB + Express backend (merged with bundled fallbacks)
   useEffect(() => {
     let cancelled = false;
 
     async function loadAssets() {
-      const [photo, resume, projectAssets, projectVideoAssets, certAssets] = await Promise.all([
-        getAsset(PROFILE_PHOTO_KEY),
-        getAsset(RESUME_PDF_KEY),
-        getAssetsByPrefix('project-img:'),
-        getAssetsByPrefix('project-vid:'),
-        getAssetsByPrefix('cert-img:'),
-      ]);
+      const [photo, resume, projectAssets, projectVideoAssets, certAssets, serverData] =
+        await Promise.all([
+          getAsset(PROFILE_PHOTO_KEY),
+          getAsset(RESUME_PDF_KEY),
+          getAssetsByPrefix('project-img:'),
+          getAssetsByPrefix('project-vid:'),
+          getAssetsByPrefix('cert-img:'),
+          fetchServerProjectVideos(),
+        ]);
 
       if (cancelled) return;
 
@@ -209,7 +219,28 @@ export default function App() {
         const projectId = parts[1];
         if (projectId) mappedVideos[projectId] = item;
       }
+      if (serverData?.videos) {
+        for (const [projectId, srvVideo] of Object.entries(serverData.videos)) {
+          mappedVideos[projectId] = serverVideoToStoredAsset(srvVideo);
+        }
+      }
       setProjectVideos(mappedVideos);
+
+      if (serverData?.links && Object.keys(serverData.links).length > 0) {
+        setContent((prev) => {
+          let changed = false;
+          const nextProjects = prev.projects.map((proj) => {
+            const serverLink = serverData.links[proj.id];
+            if (serverLink && proj.videoUrl !== serverLink) {
+              changed = true;
+              return { ...proj, videoUrl: serverLink };
+            }
+            return proj;
+          });
+          if (!changed) return prev;
+          return { ...prev, projects: nextProjects };
+        });
+      }
 
       const mappedCerts: Record<string, StoredAsset> = { ...getBundledCertImages() };
       for (const item of certAssets) {
@@ -335,25 +366,44 @@ export default function App() {
     }));
   }, []);
 
-  const handleUploadProjectVideo = useCallback(async (projectId: string, file: File) => {
-    const dataUrl = await readFileAsDataUrl(file);
-    const key = `project-vid:${projectId}`;
-    const asset: StoredAsset = {
-      key,
-      name: file.name,
-      type: file.type || 'video/mp4',
-      dataUrl,
-      updatedAt: Date.now(),
-    };
-    await saveAsset(asset);
-    setProjectVideos((prev) => ({ ...prev, [projectId]: asset }));
-  }, []);
+  const handleUploadProjectVideo = useCallback(
+    async (projectId: string, file: File, onProgress?: (percent: number) => void) => {
+      try {
+        const serverVideo = await uploadProjectVideoToServer(projectId, file, onProgress);
+        const asset = serverVideoToStoredAsset(serverVideo);
+        setProjectVideos((prev) => ({ ...prev, [projectId]: asset }));
+        return;
+      } catch (err) {
+        if (file.size > 20 * 1024 * 1024) {
+          throw err instanceof Error ? err : new Error('Server upload failed for large video.');
+        }
+        // Fallback to IndexedDB only for small videos if backend upload is unavailable
+        const dataUrl = await readFileAsDataUrl(file);
+        const key = `project-vid:${projectId}`;
+        const asset: StoredAsset = {
+          key,
+          name: file.name,
+          type: file.type || 'video/mp4',
+          dataUrl,
+          updatedAt: Date.now(),
+        };
+        await saveAsset(asset);
+        setProjectVideos((prev) => ({ ...prev, [projectId]: asset }));
+      }
+    },
+    []
+  );
 
   const handleDeleteProjectVideo = useCallback(async (assetKey: string) => {
-    await deleteAsset(assetKey);
     const parts = assetKey.split(':');
     const projectId = parts[1];
     if (!projectId) return;
+
+    await Promise.all([
+      deleteProjectVideoFromServer(projectId),
+      deleteAsset(`project-vid:${projectId}`),
+    ]);
+
     const bundled = getBundledProjectVideos();
     setProjectVideos((prev) => {
       const next = { ...prev };
@@ -373,6 +423,7 @@ export default function App() {
         item.id === projectId ? { ...item, videoUrl: cleanUrl } : item
       );
       persistContent({ ...content, projects: nextProjects });
+      void saveProjectVideoLinkToServer(projectId, cleanUrl ?? '');
     },
     [content, persistContent]
   );
@@ -629,6 +680,10 @@ export default function App() {
           activeRoleProfile={activeRoleProfile}
           profilePhotoUrl={profilePhotoUrl}
           hasResumePdf={Boolean(resumeAsset)}
+          certificationsCount={content.certifications.length}
+          projectsCount={content.projects.length}
+          isEditMode={isEditMode}
+          onToggleEditMode={() => setIsEditMode((prev) => !prev)}
           onSelectRole={setActiveRoleId}
           onOpenStudio={() => setStudioOpen(true)}
           onUploadPhoto={handleUploadPhoto}
@@ -646,12 +701,14 @@ export default function App() {
         <Skills
           skillCategories={content.skillCategories}
           activeRoleProfile={activeRoleProfile}
+          isEditMode={isEditMode}
           onOpenStudio={() => setStudioOpen(true)}
         />
 
         <Projects
           projects={content.projects}
           activeRoleProfile={activeRoleProfile}
+          isEditMode={isEditMode}
           projectImages={projectImages}
           projectVideos={projectVideos}
           onSaveProject={handleSaveProject}
@@ -665,6 +722,7 @@ export default function App() {
 
         <Certifications
           certifications={content.certifications}
+          isEditMode={isEditMode}
           certImages={certImages}
           certLinks={certLinks}
           onSaveCertificate={handleSaveCertificate}
@@ -678,6 +736,11 @@ export default function App() {
 
         <Resume
           profile={content.profile}
+          projects={content.projects}
+          certifications={content.certifications}
+          achievements={content.achievements}
+          skillCategories={content.skillCategories}
+          isEditMode={isEditMode}
           resumeAsset={resumeAsset}
           onUploadResume={handleUploadResume}
           onRemoveResume={handleRemoveResume}
@@ -689,6 +752,8 @@ export default function App() {
 
       <Footer
         profile={content.profile}
+        isEditMode={isEditMode}
+        onToggleEditMode={() => setIsEditMode((prev) => !prev)}
         onNavigate={handleNavigate}
         onOpenStudio={() => setStudioOpen(true)}
       />
@@ -706,6 +771,29 @@ export default function App() {
         onImportBackup={handleImportBackup}
         onResetDefaults={handleResetDefaults}
       />
+
+      {/* Active Owner Editing Bar (only shown when Edit Mode is toggled ON) */}
+      {isEditMode && (
+        <div className="fixed bottom-4 left-4 z-30 flex items-center gap-2 rounded-xl border border-slate-300 bg-white/95 px-3.5 py-2 text-xs shadow-lg backdrop-blur dark:border-slate-700 dark:bg-slate-900/95">
+          <span className="font-semibold text-slate-900 dark:text-white">
+            Portfolio Edit Mode
+          </span>
+          <button
+            type="button"
+            onClick={() => setStudioOpen(true)}
+            className="rounded-md border border-slate-200 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            Open Studio
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsEditMode(false)}
+            className="rounded-md bg-teal-600 px-2.5 py-1 font-semibold text-white hover:bg-teal-700"
+          >
+            Exit Edit Mode
+          </button>
+        </div>
+      )}
 
       {/* Scroll-to-top button */}
       {showScrollTop && (

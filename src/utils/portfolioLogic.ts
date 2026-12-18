@@ -194,7 +194,7 @@ export function validateUploadFile(
 ): { valid: boolean; error?: string } {
   const maxBytes =
     kind === 'video'
-      ? 50 * 1024 * 1024
+      ? 500 * 1024 * 1024
       : kind === 'pdf'
         ? 15 * 1024 * 1024
         : 8 * 1024 * 1024;
@@ -206,7 +206,7 @@ export function validateUploadFile(
       valid: false,
       error:
         kind === 'video'
-          ? 'Video must be 50 MB or smaller.'
+          ? 'Video must be 500 MB or smaller.'
           : kind === 'pdf'
             ? 'PDF must be 15 MB or smaller.'
             : 'Image must be 8 MB or smaller.',
@@ -355,4 +355,67 @@ export function parsePortfolioBackup(rawJson: string): {
     return { valid: false, error: 'Could not parse JSON backup file.' };
   }
 }
+
+export function getInitials(fullName: string): string {
+  const words = fullName
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length === 0) return 'DA';
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return words
+    .slice(0, 3)
+    .map((w) => w[0]?.toUpperCase() ?? '')
+    .join('');
+}
+
+export interface SchemaDiagramNode {
+  id: string;
+  label: string;
+  keys: string;
+  isFactOrCore: boolean;
+}
+
+export function getSchemaDiagramNodes(project: ProjectItem): SchemaDiagramNode[] {
+  const tables = project.schemaTables ?? [];
+  return tables.slice(0, 6).map((table) => {
+    const cleanName = table.name.split('&')[0]?.trim() || table.name;
+    const isFactOrCore = /\bfk\b/i.test(table.keys) && /order|flight|fact/i.test(cleanName);
+    return {
+      id: table.name,
+      label: cleanName,
+      keys: table.keys.split('·')[0]?.trim() || table.keys,
+      isFactOrCore,
+    };
+  });
+}
+
+export interface ChunkByteRange {
+  index: number;
+  start: number;
+  end: number;
+}
+
+export function calculateChunkRanges(totalSize: number, chunkSize: number): ChunkByteRange[] {
+  if (!Number.isFinite(totalSize) || totalSize <= 0 || chunkSize <= 0) {
+    return [];
+  }
+  const ranges: ChunkByteRange[] = [];
+  let start = 0;
+  let index = 0;
+  while (start < totalSize) {
+    const end = Math.min(start + chunkSize, totalSize);
+    ranges.push({ index, start, end });
+    start = end;
+    index += 1;
+  }
+  return ranges;
+}
+
+export function calculateUploadProgressPercent(uploadedBytes: number, totalBytes: number): number {
+  if (!Number.isFinite(totalBytes) || totalBytes <= 0) return 0;
+  const pct = Math.round((uploadedBytes / totalBytes) * 100);
+  return Math.max(0, Math.min(100, pct));
+}
+
 

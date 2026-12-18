@@ -27,7 +27,11 @@ interface ProjectModalProps {
   uploadedVideo: StoredAsset | null;
   onUploadProjectImage: (projectId: string, file: File) => Promise<void>;
   onDeleteProjectImage: (assetKey: string) => Promise<void>;
-  onUploadProjectVideo: (projectId: string, file: File) => Promise<void>;
+  onUploadProjectVideo: (
+    projectId: string,
+    file: File,
+    onProgress?: (percent: number) => void
+  ) => Promise<void>;
   onDeleteProjectVideo: (assetKey: string) => Promise<void>;
   onSaveProjectVideoUrl: (projectId: string, videoUrl: string) => void;
   onClose: () => void;
@@ -50,6 +54,7 @@ export function ProjectModal({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [videoError, setVideoError] = useState<string | null>(null);
   const [videoUploading, setVideoUploading] = useState(false);
+  const [videoProgress, setVideoProgress] = useState(0);
   const [videoLinkInput, setVideoLinkInput] = useState('');
   const [videoLinkSaved, setVideoLinkSaved] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -118,13 +123,19 @@ export function ProjectModal({
     }
 
     setVideoError(null);
+    setVideoProgress(0);
     setVideoUploading(true);
     try {
-      await onUploadProjectVideo(project.id, file);
-    } catch {
-      setVideoError('Unable to save walkthrough video locally. Try a smaller MP4/WebM file.');
+      await onUploadProjectVideo(project.id, file, (pct) => setVideoProgress(pct));
+    } catch (err) {
+      setVideoError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Unable to save walkthrough video. Please try again.'
+      );
     } finally {
       setVideoUploading(false);
+      setVideoProgress(0);
     }
   };
 
@@ -392,7 +403,7 @@ export function ProjectModal({
                       <span>Project Walkthrough Video / LinkedIn Demo</span>
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                      Upload your self-recorded project explanation video (MP4, WebM, MOV · Max 50 MB) or attach your LinkedIn walkthrough post link so recruiters can watch your dashboard demo directly.
+                      Upload your self-recorded project explanation video (MP4, WebM, MOV · Max 500 MB) or attach your LinkedIn walkthrough post link so recruiters can watch your dashboard demo directly.
                     </p>
                   </div>
 
@@ -414,7 +425,9 @@ export function ProjectModal({
                       <Upload className="h-3.5 w-3.5" />
                       <span>
                         {videoUploading
-                          ? 'Saving Video...'
+                          ? videoProgress > 0
+                            ? `Uploading ${videoProgress}%...`
+                            : 'Uploading Video...'
                           : uploadedVideo
                             ? 'Replace Video'
                             : 'Upload Walkthrough Video'}

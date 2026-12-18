@@ -2,8 +2,8 @@ import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
-  Award,
   Camera,
+  Check,
   CheckCircle2,
   Database,
   Download,
@@ -11,9 +11,9 @@ import {
   Linkedin,
   Mail,
   MapPin,
+  Pencil,
   SlidersHorizontal,
   Trash2,
-  User,
 } from 'lucide-react';
 import {
   HERO_HIGHLIGHTS,
@@ -21,7 +21,7 @@ import {
   type ProfileInfo,
   type RoleFocusProfile,
 } from '../data/portfolioData';
-import { validateUploadFile } from '../utils/portfolioLogic';
+import { getInitials, validateUploadFile } from '../utils/portfolioLogic';
 
 interface HeroProps {
   profile: ProfileInfo;
@@ -29,6 +29,10 @@ interface HeroProps {
   activeRoleProfile: RoleFocusProfile;
   profilePhotoUrl: string | null;
   hasResumePdf: boolean;
+  certificationsCount: number;
+  projectsCount: number;
+  isEditMode: boolean;
+  onToggleEditMode: () => void;
   onSelectRole: (roleId: string) => void;
   onOpenStudio: () => void;
   onUploadPhoto: (file: File) => Promise<void>;
@@ -43,6 +47,10 @@ export function Hero({
   activeRoleProfile,
   profilePhotoUrl,
   hasResumePdf,
+  certificationsCount,
+  projectsCount,
+  isEditMode,
+  onToggleEditMode,
   onSelectRole,
   onOpenStudio,
   onUploadPhoto,
@@ -55,6 +63,7 @@ export function Hero({
   const [isUploading, setIsUploading] = useState(false);
 
   const nameWords = profile.fullName.trim().split(/\s+/).filter(Boolean);
+  const initials = getInitials(profile.fullName);
   const tickerText = `${profile.fullName.toUpperCase()} · DATA ANALYST · MIS ANALYST · POWER BI DEVELOPER · SQL DEVELOPER · BUSINESS ANALYST`;
 
   const handlePhotoChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -84,42 +93,42 @@ export function Hero({
       id="top"
       className="relative overflow-hidden border-b border-slate-200/80 bg-white bg-analytics-grid dark:border-slate-800/80 dark:bg-[#070D19]"
     >
-      {/* Subtle geometric analytical accent layer */}
+      {/* Subtle architectural top illumination */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-gradient-to-b from-blue-50/70 via-transparent to-transparent dark:from-blue-950/25"
+        className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-slate-100/80 via-transparent to-transparent dark:from-blue-950/20"
       />
 
-      <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-14">
-        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Left column: Typography, Value Proposition, Recruiter Role Lens & CTAs */}
+      <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left Column: Authoritative Data Analyst Typography, Kinetic Name & Role Lens */}
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-col justify-between lg:col-span-7"
           >
             <div>
-              <p className="text-sm font-semibold text-blue-700 dark:text-teal-400">
-                {profile.title}
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700 dark:text-teal-400">
+                Data &amp; Business Intelligence Portfolio
               </p>
 
               <h1
                 aria-label={profile.fullName}
-                className="mt-2.5 font-display text-4xl font-extrabold tracking-tight text-balance sm:text-5xl lg:text-[3.25rem] lg:leading-[1.1]"
+                className="mt-3 font-display text-4xl font-extrabold tracking-tight text-balance sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08]"
               >
                 <span className="inline-flex flex-wrap gap-x-3">
                   {nameWords.map((word, idx) => (
                     <motion.span
                       key={`${word}-${idx}`}
-                      initial={{ opacity: 0, y: 16 }}
+                      initial={{ opacity: 0, y: 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{
-                        duration: 0.5,
-                        delay: idx * 0.09,
+                        duration: 0.48,
+                        delay: idx * 0.08,
                         ease: [0.16, 1, 0.3, 1],
                       }}
-                      className="animate-name-flow inline-block bg-gradient-to-r from-slate-900 via-blue-700 to-teal-600 bg-clip-text text-transparent dark:from-white dark:via-sky-300 dark:to-teal-300"
+                      className="animate-name-flow inline-block bg-gradient-to-r from-slate-950 via-blue-800 to-slate-900 bg-clip-text text-transparent dark:from-white dark:via-sky-300 dark:to-teal-300"
                     >
                       {word}
                     </motion.span>
@@ -127,37 +136,35 @@ export function Hero({
                 </span>
               </h1>
 
-              {/* Smooth continuous moving name marquee */}
+              {/* Subtle unboxed kinetic specialty ribbon */}
               <div
                 aria-hidden="true"
-                className="ticker-container mt-2.5 max-w-xl overflow-hidden rounded-md border border-slate-200/80 bg-slate-50/90 py-1.5 dark:border-slate-800 dark:bg-slate-900/70"
+                className="ticker-container mt-3 max-w-xl overflow-hidden border-b border-slate-200/80 pb-2.5 dark:border-slate-800"
               >
-                <div className="animate-name-ticker font-mono text-[11px] font-medium tracking-wider text-slate-600 dark:text-teal-300/90">
-                  <span className="shrink-0 pr-8">{tickerText}</span>
-                  <span className="shrink-0 pr-8">{tickerText}</span>
+                <div className="animate-name-ticker font-mono text-[11px] font-medium tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                  <span className="shrink-0 pr-10">{tickerText}</span>
+                  <span className="shrink-0 pr-10">{tickerText}</span>
                 </div>
               </div>
 
-              <p className="mt-3 text-base font-medium text-slate-700 dark:text-slate-300">
+              <p className="mt-4 text-base font-semibold text-slate-800 sm:text-lg dark:text-slate-100">
                 {profile.tagline}
               </p>
 
-              <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
+              <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-slate-300">
                 {profile.intro}
               </p>
 
               {/* Dynamic Recruiter Role Lens */}
-              <div className="mt-5 border-t border-slate-200/80 pt-4 dark:border-slate-800">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    Recruiter Role Focus — select a role to tailor skills &amp; projects
-                  </span>
-                </div>
+              <div className="mt-6 pt-1">
+                <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Recruiter View — filter skills &amp; case studies by target role
+                </span>
 
                 <div
                   role="group"
                   aria-label="Filter portfolio view by target role"
-                  className="mt-2 flex flex-wrap gap-1.5"
+                  className="mt-2.5 flex flex-wrap gap-1.5"
                 >
                   {ROLE_PROFILES.map((role) => {
                     const selected = activeRoleId === role.id;
@@ -167,10 +174,10 @@ export function Hero({
                         type="button"
                         aria-pressed={selected}
                         onClick={() => onSelectRole(role.id)}
-                        className={`min-h-[34px] rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                        className={`min-h-[34px] rounded-md border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                           selected
                             ? 'border-slate-900 bg-slate-900 text-white dark:border-blue-600 dark:bg-blue-600'
-                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:bg-slate-800'
+                            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:bg-slate-800'
                         }`}
                       >
                         {role.label}
@@ -179,29 +186,29 @@ export function Hero({
                   })}
                 </div>
 
-                <div className="mt-2.5 rounded-xl border border-slate-200/90 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-[#0B1324]/80">
+                <div className="mt-3 border-t border-slate-200/80 pt-3 dark:border-slate-800">
                   <p className="font-display text-xs font-bold text-slate-900 dark:text-white">
                     {activeRoleProfile.headline}
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                     {activeRoleProfile.summary}
                   </p>
-                  <p className="mt-1.5 font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                    Focus Stack: {activeRoleProfile.coreTools.join(' · ')}
+                  <p className="mt-1.5 font-mono text-[11px] text-slate-500 dark:text-teal-400/90">
+                    Stack: {activeRoleProfile.coreTools.join(' · ')}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="mt-5 space-y-3.5">
-              {/* Primary & Secondary Actions */}
+            <div className="mt-6 space-y-4">
+              {/* Primary & Secondary Recruiter CTAs */}
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => onNavigate('projects')}
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 whitespace-nowrap shrink-0 dark:bg-blue-600 dark:hover:bg-blue-500 dark:focus-visible:ring-offset-[#070D19]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 whitespace-nowrap shrink-0 dark:bg-blue-600 dark:hover:bg-blue-500 dark:focus-visible:ring-offset-[#070D19]"
                 >
-                  <span>View My Projects</span>
+                  <span>Explore Case Studies</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
 
@@ -214,127 +221,132 @@ export function Hero({
                       onNavigate('resume');
                     }
                   }}
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 whitespace-nowrap shrink-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600 dark:hover:bg-slate-800"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 whitespace-nowrap shrink-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600 dark:hover:bg-slate-800"
                 >
-                  <Download className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-                  <span>Download Resume</span>
+                  <Download className="h-4 w-4 text-blue-600 dark:text-teal-400" />
+                  <span>{hasResumePdf ? 'Download Resume PDF' : 'View Resume'}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onNavigate('contact')}
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 whitespace-nowrap shrink-0 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 whitespace-nowrap shrink-0 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   <Mail className="h-4 w-4" />
-                  <span>Contact Me</span>
+                  <span>Contact</span>
                 </button>
               </div>
 
-              {/* Clean unboxed profile links + Customize control */}
-              <div className="flex flex-wrap items-center justify-between gap-2.5 pt-0.5 text-sm text-slate-600 dark:text-slate-400">
-                <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
-                  <a
-                    href={profile.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 font-medium text-slate-700 transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-md px-1 py-0.5 dark:text-slate-300 dark:hover:text-teal-400"
-                  >
-                    <Github className="h-4 w-4" />
-                    <span>GitHub · Anto-143</span>
-                  </a>
-                  <a
-                    href={profile.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 font-medium text-slate-700 transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-md px-1 py-0.5 dark:text-slate-300 dark:hover:text-teal-400"
-                  >
-                    <Linkedin className="h-4 w-4" />
-                    <span>LinkedIn</span>
-                  </a>
-                  <span className="text-slate-400 dark:text-slate-600" aria-hidden="true">
-                    ·
-                  </span>
-                  <span className="text-xs sm:text-sm">{profile.location}</span>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={onOpenStudio}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-300 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 whitespace-nowrap shrink-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-teal-500/50 dark:hover:text-teal-400"
+              {/* Clean external profiles */}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-slate-600 dark:text-slate-400">
+                <a
+                  href={profile.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-medium text-slate-700 transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded px-1 py-0.5 dark:text-slate-300 dark:hover:text-teal-400"
                 >
-                  <SlidersHorizontal className="h-3.5 w-3.5" />
-                  <span>Customize Portfolio</span>
-                </button>
+                  <Github className="h-4 w-4" />
+                  <span>GitHub · Anto-143</span>
+                </a>
+                <a
+                  href={profile.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-medium text-slate-700 transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded px-1 py-0.5 dark:text-slate-300 dark:hover:text-teal-400"
+                >
+                  <Linkedin className="h-4 w-4" />
+                  <span>LinkedIn</span>
+                </a>
+                <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
+                  ·
+                </span>
+                <span className="inline-flex items-center gap-1 text-xs sm:text-sm">
+                  <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                  <span>{profile.location}</span>
+                </span>
               </div>
             </div>
           </motion.div>
 
-          {/* Right column: Executive Analyst Profile Card + Overlapping Small Circular Portrait */}
+          {/* Right Column: Executive Analyst Dossier Card with Compact Circular Portrait */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="flex items-center lg:col-span-5"
           >
-            <div className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md dark:border-slate-800 dark:bg-[#0B1324]">
-              {/* Executive Slate Header Banner */}
-              <div className="relative h-24 bg-gradient-to-br from-slate-900 via-[#102244] to-[#0B3C49] px-5 pt-4 text-white">
+            <div className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#0B1324]">
+              {/* Executive Slate Banner */}
+              <div className="relative h-24 bg-gradient-to-br from-slate-900 via-[#102446] to-[#0B3C49] px-5 pt-4 text-white">
                 <div className="flex items-center justify-between text-[11px] font-medium text-slate-300">
                   <span className="inline-flex items-center gap-1.5 font-mono tracking-wider text-teal-300">
                     <Database className="h-3.5 w-3.5" />
-                    <span>ANALYST DOSSIER</span>
+                    <span>CANDIDATE DOSSIER</span>
                   </span>
                   <span className="font-mono tabular-nums text-slate-300">
-                    Class of 2026
+                    B.Sc. CS · {profile.education.period.split('–')[1]?.trim() || '2026'}
                   </span>
                 </div>
               </div>
 
-              {/* Overlapping Small Circular Portrait + Identity Header */}
-              <div className="px-5 pb-5">
+              {/* Overlapping Compact Circular Portrait + Availability */}
+              <div className="px-6 pb-6">
                 <div className="relative z-10 -mt-12 flex items-end justify-between gap-4">
-                  {profilePhotoUrl ? (
-                    <div
-                      data-testid="hero-profile-circle"
-                      className="h-24 w-24 shrink-0 overflow-hidden rounded-full border-[3px] border-white bg-white shadow-md ring-1 ring-slate-200 dark:border-[#0B1324] dark:bg-slate-900 dark:ring-teal-400/40"
-                    >
-                      <img
-                        src={profilePhotoUrl}
-                        alt={`${profile.fullName} portrait`}
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover object-top"
-                      />
-                    </div>
-                  ) : (
-                    <div
-                      data-testid="hero-profile-circle"
-                      className="flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-full border-[3px] border-white bg-slate-50 text-slate-700 shadow-md ring-1 ring-slate-200 dark:border-[#0B1324] dark:bg-slate-900 dark:text-slate-200 dark:ring-teal-400/30"
-                    >
-                      <User className="h-8 w-8 text-blue-600 dark:text-teal-400" />
-                      <span className="mt-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-                        Add Photo
-                      </span>
-                    </div>
-                  )}
+                  <div className="relative shrink-0">
+                    {profilePhotoUrl ? (
+                      <div
+                        data-testid="hero-profile-circle"
+                        className="h-24 w-24 overflow-hidden rounded-full border-[3px] border-white bg-white shadow-md ring-1 ring-slate-200 dark:border-[#0B1324] dark:bg-slate-900 dark:ring-teal-400/40"
+                      >
+                        <img
+                          src={profilePhotoUrl}
+                          alt={`${profile.fullName} portrait`}
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
+                    ) : (
+                      <div
+                        data-testid="hero-profile-circle"
+                        aria-label={`${profile.fullName} monogram`}
+                        className="flex h-24 w-24 items-center justify-center rounded-full border-[3px] border-white bg-gradient-to-br from-slate-900 via-[#122B54] to-teal-900 text-white shadow-md ring-1 ring-slate-200 dark:border-[#0B1324] dark:ring-teal-400/35"
+                      >
+                        <span className="font-display text-2xl font-bold tracking-tight">
+                          {initials}
+                        </span>
+                      </div>
+                    )}
+
+                    {isEditMode && (
+                      <button
+                        type="button"
+                        disabled={isUploading}
+                        onClick={() => fileInputRef.current?.click()}
+                        aria-label={profilePhotoUrl ? 'Change profile photo' : 'Upload profile photo'}
+                        className="absolute -right-1 -bottom-1 inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-blue-600 text-white shadow-sm hover:bg-blue-700 dark:border-[#0B1324]"
+                      >
+                        <Camera className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
 
                   <div className="pb-1 text-right">
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 dark:text-teal-400">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 dark:text-teal-400">
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      <span>Open to Opportunities</span>
+                      <span>Available for Hire</span>
                     </span>
-                    <p className="mt-0.5 flex items-center justify-end gap-1 text-xs text-slate-500 dark:text-slate-400">
-                      <MapPin className="h-3 w-3" />
-                      <span>{profile.location.split(',')[0] || 'Chennai'}, India</span>
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                      {profile.location.split(',')[0] || 'Chennai'}, India
                     </p>
                   </div>
                 </div>
 
-                {/* Candidate Name & Education Line */}
-                <div className="mt-3.5">
+                {/* Candidate Identity & Education */}
+                <div className="mt-4">
                   <h2 className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
                     {profile.fullName}
                   </h2>
-                  <p className="mt-0.5 text-xs font-medium text-blue-700 dark:text-teal-400">
+                  <p className="mt-0.5 text-xs font-semibold text-blue-700 dark:text-teal-400">
                     {profile.education.degree} · CGPA {profile.education.cgpa}
                   </p>
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
@@ -342,45 +354,41 @@ export function Hero({
                   </p>
                 </div>
 
-                {/* Structured 2x2 Analytical Snapshot Grid */}
-                <div className="mt-4 grid grid-cols-2 gap-2.5">
-                  <div className="rounded-xl border border-slate-200/90 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-900/60">
-                    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                      Primary Focus
-                    </p>
-                    <p className="mt-0.5 font-display text-xs font-bold text-slate-900 dark:text-slate-100">
-                      SQL, Power BI &amp; MIS
-                    </p>
+                {/* Single-Elevation Executive Spec Table (zero nested cards) */}
+                <dl className="mt-4 divide-y divide-slate-100 border-y border-slate-200/80 dark:divide-slate-800/80 dark:border-slate-800">
+                  <div className="flex items-baseline justify-between gap-4 py-2.5">
+                    <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      Core Analytics
+                    </dt>
+                    <dd className="text-right font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      SQL, Power BI, DAX &amp; Excel
+                    </dd>
                   </div>
-
-                  <div className="rounded-xl border border-slate-200/90 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-900/60">
-                    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                      SQL Complexity
-                    </p>
-                    <p className="mt-0.5 font-mono text-xs font-bold tabular-nums text-slate-900 dark:text-slate-100">
-                      35+ Queries · 16 Tables
-                    </p>
+                  <div className="flex items-baseline justify-between gap-4 py-2.5">
+                    <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      SQL Engineering
+                    </dt>
+                    <dd className="text-right font-mono text-xs font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                      35+ Queries · 6 &amp; 16-Table Schemas
+                    </dd>
                   </div>
-
-                  <div className="rounded-xl border border-slate-200/90 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-900/60">
-                    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                      BI &amp; Reporting
-                    </p>
-                    <p className="mt-0.5 font-display text-xs font-bold text-slate-900 dark:text-slate-100">
-                      DAX, Star Schema &amp; Excel
-                    </p>
+                  <div className="flex items-baseline justify-between gap-4 py-2.5">
+                    <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      Portfolio Proof
+                    </dt>
+                    <dd className="text-right font-mono text-xs font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                      {projectsCount} Case Studies · {certificationsCount} Certifications
+                    </dd>
                   </div>
-
-                  <div className="rounded-xl border border-slate-200/90 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-900/60">
-                    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                      Credentials
-                    </p>
-                    <p className="mt-0.5 flex items-center gap-1 font-mono text-xs font-bold tabular-nums text-slate-900 dark:text-slate-100">
-                      <Award className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
-                      <span>7+ Certifications</span>
-                    </p>
+                  <div className="flex items-baseline justify-between gap-4 py-2.5">
+                    <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      Target Roles
+                    </dt>
+                    <dd className="text-right text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      Data · MIS · Power BI · SQL · BA
+                    </dd>
                   </div>
-                </div>
+                </dl>
 
                 {uploadError && (
                   <p role="alert" className="mt-2.5 text-xs font-medium text-rose-600 dark:text-rose-400">
@@ -388,64 +396,93 @@ export function Hero({
                   </p>
                 )}
 
-                {/* Upload / Remove controls */}
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-3.5 dark:border-slate-800">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={handlePhotoChange}
-                    className="sr-only"
-                    aria-label="Upload profile photo"
-                  />
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handlePhotoChange}
+                  className="sr-only"
+                  aria-label="Upload profile photo"
+                />
 
-                  <button
-                    type="button"
-                    disabled={isUploading}
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
-                  >
-                    <Camera className="h-3.5 w-3.5 text-blue-600 dark:text-teal-400" />
-                    <span>{profilePhotoUrl ? 'Change Photo' : 'Upload Photo'}</span>
-                  </button>
+                {/* Quiet Owner Controls Footer */}
+                {isEditMode ? (
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={isUploading}
+                        onClick={() => fileInputRef.current?.click()}
+                        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                      >
+                        <Camera className="h-3.5 w-3.5 text-blue-600 dark:text-teal-400" />
+                        <span>{profilePhotoUrl ? 'Change Photo' : 'Upload Photo'}</span>
+                      </button>
 
-                  {profilePhotoUrl ? (
+                      {profilePhotoUrl && (
+                        <button
+                          type="button"
+                          onClick={() => void onRemovePhoto()}
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>Remove</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={onOpenStudio}
+                        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                      >
+                        <SlidersHorizontal className="h-3.5 w-3.5" />
+                        <span>Studio</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={onToggleEditMode}
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-teal-600 px-3 py-1 text-xs font-semibold text-white hover:bg-teal-700"
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                        <span>Done</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-3.5 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                    <span className="truncate">BITSYNC 3.0 Prize Winner · Madras Univ.</span>
                     <button
                       type="button"
-                      onClick={() => void onRemovePhoto()}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 dark:text-slate-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
+                      onClick={onToggleEditMode}
+                      className="inline-flex shrink-0 items-center gap-1 font-medium text-slate-500 transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded px-1.5 py-0.5 dark:text-slate-400 dark:hover:text-teal-400"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      <span>Remove</span>
+                      <Pencil className="h-3 w-3" />
+                      <span>Edit Portfolio</span>
                     </button>
-                  ) : (
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                      PNG, JPG, WebP · Max 8 MB
-                    </span>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             </div>
           </motion.div>
         </div>
 
-        {/* Full-width 4-column focus strip below split */}
-        <div className="mt-12 grid grid-cols-1 gap-4 border-t border-slate-200/80 pt-8 sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800/80">
+        {/* Full-Width 4-Column Architectural Focus Strip */}
+        <dl className="mt-12 grid grid-cols-1 divide-y divide-slate-200/80 border-y border-slate-200/80 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x dark:divide-slate-800/80 dark:border-slate-800/80">
           {HERO_HIGHLIGHTS.map((item) => (
-            <div
-              key={item.label}
-              className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-[#0B1324]/80"
-            >
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{item.label}</p>
-              <p className="mt-1 font-display text-base font-bold text-slate-900 tabular-nums dark:text-slate-100">
+            <div key={item.label} className="py-5 sm:px-5 lg:first:pl-0 lg:last:pr-0">
+              <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                {item.label}
+              </dt>
+              <dd className="mt-1 font-display text-base font-bold text-slate-900 tabular-nums dark:text-slate-100">
                 {item.value}
-              </p>
-              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{item.detail}</p>
+              </dd>
+              <dd className="mt-1 text-xs text-slate-600 dark:text-slate-400">{item.detail}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </div>
     </section>
   );
 }
-

@@ -14,10 +14,11 @@ const CATEGORY_ICONS: Record<string, typeof Database> = {
 interface SkillsProps {
   skillCategories: SkillCategory[];
   activeRoleProfile: RoleFocusProfile;
+  isEditMode: boolean;
   onOpenStudio: () => void;
 }
 
-export function Skills({ skillCategories, activeRoleProfile, onOpenStudio }: SkillsProps) {
+export function Skills({ skillCategories, activeRoleProfile, isEditMode, onOpenStudio }: SkillsProps) {
   const isFilteredByRole = activeRoleProfile.id !== 'all';
 
   return (
@@ -42,14 +43,16 @@ export function Skills({ skillCategories, activeRoleProfile, onOpenStudio }: Ski
                 ? `Highlighting competencies most relevant to ${activeRoleProfile.label} roles.`
                 : 'Organized across relational databases, Power BI, Excel MIS reporting, and statistical analysis.'}
             </p>
-            <button
-              type="button"
-              onClick={onOpenStudio}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-300 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:text-teal-400"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Manage Skills</span>
-            </button>
+            {isEditMode && (
+              <button
+                type="button"
+                onClick={onOpenStudio}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-300 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:text-teal-400"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Manage Skills</span>
+              </button>
+            )}
           </div>
         </div>
 

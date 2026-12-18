@@ -10,11 +10,15 @@ import {
 } from '../data/portfolioData';
 import {
   buildMailtoHref,
+  calculateChunkRanges,
+  calculateUploadProgressPercent,
   filterCertificationsByIssuer,
   filterProjectsByTech,
   getAvailableCertIssuers,
   getAvailableProjectFilters,
+  getInitials,
   getRoleProfileById,
+  getSchemaDiagramNodes,
   isProjectMatchedForRole,
   isSkillCategoryMatchedForRole,
   parsePortfolioBackup,
@@ -25,6 +29,7 @@ import {
   validateProjectInput,
   validateUploadFile,
 } from './portfolioLogic';
+import { serverVideoToStoredAsset } from './videoApi';
 
 test('getAvailableProjectFilters returns unique ordered filter labels starting with All', () => {
   const filters = getAvailableProjectFilters(PROJECTS);
@@ -135,7 +140,7 @@ test('validateUploadFile validates PDF, image, and video types and sizes', () =>
     false
   );
   assert.equal(
-    validateUploadFile({ name: 'walkthrough.mp4', type: 'video/mp4', size: 10 * 1024 * 1024 }, 'video')
+    validateUploadFile({ name: 'walkthrough_300mb.mp4', type: 'video/mp4', size: 300 * 1024 * 1024 }, 'video')
       .valid,
     true
   );
@@ -144,10 +149,24 @@ test('validateUploadFile validates PDF, image, and video types and sizes', () =>
     false
   );
   assert.equal(
-    validateUploadFile({ name: 'huge.mp4', type: 'video/mp4', size: 80 * 1024 * 1024 }, 'video')
+    validateUploadFile({ name: 'huge.mp4', type: 'video/mp4', size: 600 * 1024 * 1024 }, 'video')
       .valid,
     false
   );
+});
+
+test('calculateChunkRanges and calculateUploadProgressPercent split large videos accurately', () => {
+  const chunkSize = 4 * 1024 * 1024;
+  const tenMb = 10 * 1024 * 1024;
+  const ranges = calculateChunkRanges(tenMb, chunkSize);
+  assert.equal(ranges.length, 3);
+  assert.deepEqual(ranges[0], { index: 0, start: 0, end: 4 * 1024 * 1024 });
+  assert.deepEqual(ranges[1], { index: 1, start: 4 * 1024 * 1024, end: 8 * 1024 * 1024 });
+  assert.deepEqual(ranges[2], { index: 2, start: 8 * 1024 * 1024, end: tenMb });
+
+  assert.equal(calculateUploadProgressPercent(50, 100), 50);
+  assert.equal(calculateUploadProgressPercent(150, 100), 100);
+  assert.equal(calculateUploadProgressPercent(0, 0), 0);
 });
 
 test('validateCertificationInput and validateProjectInput validate dynamic entries', () => {
@@ -213,4 +232,38 @@ test('parsePortfolioBackup validates exported JSON bundles and rejects malformed
   assert.equal(bad.valid, false);
   assert.ok(bad.error);
 });
+
+test('getInitials and getSchemaDiagramNodes extract executive monogram and architecture nodes', () => {
+  assert.equal(getInitials('Antony Albert Selvam'), 'AAS');
+  assert.equal(getInitials('Single'), 'SI');
+  assert.equal(getInitials(''), 'DA');
+
+  const foodNodes = getSchemaDiagramNodes(PROJECTS[0]);
+  assert.equal(foodNodes.length, 6);
+  assert.equal(foodNodes[0]?.label, 'customers');
+  assert.equal(foodNodes.some((n) => n.label === 'orders' && n.isFactOrCore), true);
+
+  const droneNodes = getSchemaDiagramNodes(PROJECTS[1]);
+  assert.equal(droneNodes.length, 6);
+  assert.equal(droneNodes[0]?.label, 'hubs');
+});
+
+test('serverVideoToStoredAsset converts Express backend record into client video asset', () => {
+  const mapped = serverVideoToStoredAsset({
+    projectId: 'food-delivery-analytics',
+    fileName: 'food_demo.mp4',
+    mimeType: 'video/mp4',
+    size: 2048000,
+    streamUrl: '/api/projects/food-delivery-analytics/video/stream?v=123',
+    updatedAt: 123,
+  });
+
+  assert.equal(mapped.key, 'project-vid:food-delivery-analytics:server');
+  assert.equal(mapped.name, 'food_demo.mp4');
+  assert.equal(mapped.type, 'video/mp4');
+  assert.equal(mapped.dataUrl, '/api/projects/food-delivery-analytics/video/stream?v=123');
+  assert.equal(mapped.updatedAt, 123);
+});
+
+
 

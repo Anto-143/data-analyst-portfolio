@@ -14,13 +14,18 @@ import { ProjectModal, type ModalTab } from './ProjectModal';
 interface ProjectsProps {
   projects: ProjectItem[];
   activeRoleProfile: RoleFocusProfile;
+  isEditMode: boolean;
   projectImages: Record<string, StoredAsset[]>;
   projectVideos: Record<string, StoredAsset>;
   onSaveProject: (project: ProjectItem) => void;
   onDeleteProject: (projectId: string) => Promise<void>;
   onUploadProjectImage: (projectId: string, file: File) => Promise<void>;
   onDeleteProjectImage: (assetKey: string) => Promise<void>;
-  onUploadProjectVideo: (projectId: string, file: File) => Promise<void>;
+  onUploadProjectVideo: (
+    projectId: string,
+    file: File,
+    onProgress?: (percent: number) => void
+  ) => Promise<void>;
   onDeleteProjectVideo: (assetKey: string) => Promise<void>;
   onSaveProjectVideoUrl: (projectId: string, videoUrl: string) => void;
 }
@@ -28,6 +33,7 @@ interface ProjectsProps {
 export function Projects({
   projects,
   activeRoleProfile,
+  isEditMode,
   projectImages,
   projectVideos,
   onSaveProject,
@@ -64,13 +70,13 @@ export function Projects({
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold text-blue-700 dark:text-teal-400">
-              Project Portfolio
+              Selected Case Studies
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 text-balance sm:text-4xl dark:text-white">
-              SQL, Power BI &amp; MIS Case Studies
+              SQL, Power BI &amp; MIS Analytics Projects
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
-              Practical relational database design, analytical SQL querying, and interactive KPI reporting projects.
+              Normalized relational modeling, analytical SQL queries, and executive Power BI reporting. Inspect any case study to review schema design and SQL logic.
             </p>
           </div>
 
@@ -101,17 +107,19 @@ export function Projects({
               })}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setEditingProject(null);
-                setProjectModalOpen(true);
-              }}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-blue-400 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 whitespace-nowrap shrink-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-teal-500/60 dark:hover:text-teal-400"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Add Project</span>
-            </button>
+            {isEditMode && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingProject(null);
+                  setProjectModalOpen(true);
+                }}
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-blue-400 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 whitespace-nowrap shrink-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-teal-500/60 dark:hover:text-teal-400"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Add Project</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -123,6 +131,7 @@ export function Projects({
               isRoleMatch={isProjectMatchedForRole(project.id, activeRoleProfile)}
               isRoleFilterActive={activeRoleProfile.id !== 'all'}
               activeRoleLabel={activeRoleProfile.label}
+              isEditMode={isEditMode}
               uploadedVisuals={projectImages[project.id] ?? []}
               uploadedVideo={projectVideos[project.id] ?? null}
               onSelect={(proj, tab = 'overview') => {
@@ -134,6 +143,8 @@ export function Projects({
                 setProjectModalOpen(true);
               }}
               onDelete={(projectId) => void onDeleteProject(projectId)}
+              onUploadProjectVideo={onUploadProjectVideo}
+              onDeleteProjectVideo={onDeleteProjectVideo}
               onSaveVideoUrl={onSaveProjectVideoUrl}
             />
           ))}

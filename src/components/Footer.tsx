@@ -2,11 +2,19 @@ import type { ProfileInfo } from '../data/portfolioData';
 
 interface FooterProps {
   profile: ProfileInfo;
+  isEditMode: boolean;
+  onToggleEditMode: () => void;
   onNavigate: (sectionId: string) => void;
   onOpenStudio: () => void;
 }
 
-export function Footer({ profile, onNavigate, onOpenStudio }: FooterProps) {
+export function Footer({
+  profile,
+  isEditMode,
+  onToggleEditMode,
+  onNavigate,
+  onOpenStudio,
+}: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   return (
@@ -50,13 +58,6 @@ export function Footer({ profile, onNavigate, onOpenStudio }: FooterProps) {
           >
             Resume
           </button>
-          <button
-            type="button"
-            onClick={onOpenStudio}
-            className="text-blue-700 hover:underline dark:text-teal-400"
-          >
-            Customize
-          </button>
           <a
             href={profile.linkedin}
             target="_blank"
@@ -73,7 +74,24 @@ export function Footer({ profile, onNavigate, onOpenStudio }: FooterProps) {
           >
             GitHub
           </a>
-          <span className="text-slate-400 dark:text-slate-600" aria-hidden="true">
+          <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
+            ·
+          </span>
+          <button
+            type="button"
+            onClick={onToggleEditMode}
+            className="text-blue-700 hover:underline dark:text-teal-400"
+          >
+            {isEditMode ? 'Done Editing' : 'Edit Portfolio'}
+          </button>
+          <button
+            type="button"
+            onClick={onOpenStudio}
+            className="hover:text-slate-900 dark:hover:text-white"
+          >
+            Customize Studio
+          </button>
+          <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
             ·
           </span>
           <span className="tabular-nums">© {currentYear} {profile.fullName}</span>
